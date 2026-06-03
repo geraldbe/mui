@@ -11,6 +11,8 @@ import memoTheme from '../utils/memoTheme';
 import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import outlinedInputClasses, { getOutlinedInputUtilityClass } from './outlinedInputClasses';
+import outlinedInputVars from './OutlinedInputVars';
+import inputBaseVars from '../InputBase/InputBaseVars';
 import InputBase, {
   rootOverridesResolver as inputBaseRootOverridesResolver,
   inputOverridesResolver as inputBaseInputOverridesResolver,
@@ -36,6 +38,18 @@ const useUtilityClasses = (ownerState) => {
   };
 };
 
+// Derived input padding-block keeps text centered as the target height changes:
+// (height − line-height·1em) / 2. Height chain: --OutlinedInput-height → --InputBase-height → fallback.
+// padding-inline rides --mui-spacing independently. See docs/design/public-css-var-layering.md.
+const derivedInputPadding = (theme, heightFallback) =>
+  `var(${outlinedInputVars.paddingBlock},var(${inputBaseVars.paddingBlock},calc((var(${
+    outlinedInputVars.height
+  },var(${inputBaseVars.height},${heightFallback})) - var(${
+    inputBaseVars.lineHeight
+  },1.4375) * 1em) / 2))) var(${outlinedInputVars.paddingInline},var(${
+    inputBaseVars.paddingInline
+  },${theme.spacing(1.75)}))`;
+
 const OutlinedInputRoot = styled(InputBaseRoot, {
   shouldForwardProp: (prop) => rootShouldForwardProp(prop) || prop === 'classes',
   name: 'MuiOutlinedInput',
@@ -47,20 +61,29 @@ const OutlinedInputRoot = styled(InputBaseRoot, {
       theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.23)' : 'rgba(255, 255, 255, 0.23)';
     return {
       position: 'relative',
-      borderRadius: (theme.vars || theme).shape.borderRadius,
+      // Variant-level font-size knob; inward fallback to the base --InputBase-font-size.
+      fontSize: `var(${outlinedInputVars.fontSize},var(${inputBaseVars.fontSize},${theme.typography.body1.fontSize}))`,
+      color: `var(${outlinedInputVars.color},var(${inputBaseVars.color},${
+        (theme.vars || theme).palette.text.primary
+      }))`,
+      borderRadius: `var(${outlinedInputVars.radius},${(theme.vars || theme).shape.borderRadius}${
+        theme.vars ? '' : 'px'
+      })`,
       [`&:hover .${outlinedInputClasses.notchedOutline}`]: {
-        borderColor: (theme.vars || theme).palette.text.primary,
+        borderColor: `var(${outlinedInputVars.borderColor},${
+          (theme.vars || theme).palette.text.primary
+        })`,
       },
       // Reset on touch devices, it doesn't add specificity
       '@media (hover: none)': {
         [`&:hover .${outlinedInputClasses.notchedOutline}`]: {
-          borderColor: theme.vars
-            ? theme.alpha(theme.vars.palette.common.onBackground, 0.23)
-            : borderColor,
+          borderColor: `var(${outlinedInputVars.borderColor},${
+            theme.vars ? theme.alpha(theme.vars.palette.common.onBackground, 0.23) : borderColor
+          })`,
         },
       },
       [`&.${outlinedInputClasses.focused} .${outlinedInputClasses.notchedOutline}`]: {
-        borderWidth: 2,
+        borderWidth: `var(${outlinedInputVars.borderWidth},2px)`,
       },
       variants: [
         ...Object.entries(theme.palette)
@@ -69,7 +92,9 @@ const OutlinedInputRoot = styled(InputBaseRoot, {
             props: { color },
             style: {
               [`&.${outlinedInputClasses.focused} .${outlinedInputClasses.notchedOutline}`]: {
-                borderColor: (theme.vars || theme).palette[color].main,
+                borderColor: `var(${outlinedInputVars.borderColor},${
+                  (theme.vars || theme).palette[color].main
+                })`,
               },
             },
           })),
@@ -77,10 +102,14 @@ const OutlinedInputRoot = styled(InputBaseRoot, {
           props: {}, // to override the above style
           style: {
             [`&.${outlinedInputClasses.error} .${outlinedInputClasses.notchedOutline}`]: {
-              borderColor: (theme.vars || theme).palette.error.main,
+              borderColor: `var(${outlinedInputVars.borderColor},${
+                (theme.vars || theme).palette.error.main
+              })`,
             },
             [`&.${outlinedInputClasses.disabled} .${outlinedInputClasses.notchedOutline}`]: {
-              borderColor: (theme.vars || theme).palette.action.disabled,
+              borderColor: `var(${outlinedInputVars.borderColor},${
+                (theme.vars || theme).palette.action.disabled
+              })`,
             },
           },
         },
@@ -121,9 +150,9 @@ const NotchedOutlineRoot = styled(NotchedOutline, {
     const borderColor =
       theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.23)' : 'rgba(255, 255, 255, 0.23)';
     return {
-      borderColor: theme.vars
-        ? theme.alpha(theme.vars.palette.common.onBackground, 0.23)
-        : borderColor,
+      borderColor: `var(${outlinedInputVars.borderColor},${
+        theme.vars ? theme.alpha(theme.vars.palette.common.onBackground, 0.23) : borderColor
+      })`,
     };
   }),
 );
@@ -134,7 +163,8 @@ const OutlinedInputInput = styled(InputBaseInput, {
   overridesResolver: inputBaseInputOverridesResolver,
 })(
   memoTheme(({ theme }) => ({
-    padding: '16.5px 14px',
+    // medium target height defaults to spacing(7) = 56px
+    padding: derivedInputPadding(theme, theme.spacing(7)),
     '&:-webkit-autofill': {
       ...(!theme.vars && {
         WebkitBoxShadow: theme.palette.mode === 'light' ? null : '0 0 0 100px #266798 inset',
@@ -155,7 +185,8 @@ const OutlinedInputInput = styled(InputBaseInput, {
           size: 'small',
         },
         style: {
-          padding: '8.5px 14px',
+          // small target height defaults to spacing(5) = 40px
+          padding: derivedInputPadding(theme, theme.spacing(5)),
         },
       },
       {

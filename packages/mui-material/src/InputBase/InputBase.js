@@ -19,6 +19,7 @@ import ownerDocument from '../utils/ownerDocument';
 import getActiveElement from '../utils/getActiveElement';
 import { isFilled } from './utils';
 import inputBaseClasses, { getInputBaseUtilityClass } from './inputBaseClasses';
+import inputBaseVars from './InputBaseVars';
 
 const MUI_AUTO_FILL = 'mui-auto-fill';
 const MUI_AUTO_FILL_CANCEL = 'mui-auto-fill-cancel';
@@ -97,15 +98,16 @@ export const InputBaseRoot = styled('div', {
 })(
   memoTheme(({ theme }) => ({
     ...theme.typography.body1,
-    color: (theme.vars || theme).palette.text.primary,
-    lineHeight: '1.4375em', // 23px
+    color: `var(${inputBaseVars.color},${(theme.vars || theme).palette.text.primary})`,
+    fontSize: `var(${inputBaseVars.fontSize},${theme.typography.body1.fontSize})`,
+    lineHeight: `var(${inputBaseVars.lineHeight},1.4375)`, // 23px (unitless = multiplier of font-size)
     boxSizing: 'border-box', // Prevent padding issue with fullWidth.
     position: 'relative',
     cursor: 'text',
     display: 'inline-flex',
     alignItems: 'center',
     [`&.${inputBaseClasses.disabled}`]: {
-      color: (theme.vars || theme).palette.text.disabled,
+      color: `var(${inputBaseVars.color},${(theme.vars || theme).palette.text.disabled})`,
       cursor: 'default',
     },
     variants: [
@@ -170,7 +172,7 @@ export const InputBaseInput = styled('input', {
       border: 0,
       boxSizing: 'content-box',
       background: 'none',
-      height: '1.4375em', // Reset 23pxthe native input line-height
+      height: `calc(var(${inputBaseVars.lineHeight},1.4375) * 1em)`, // Reset native input height to the line box (tracks --InputBase-line-height)
       margin: 0, // Reset for Safari
       WebkitTapHighlightColor: 'transparent',
       display: 'block',

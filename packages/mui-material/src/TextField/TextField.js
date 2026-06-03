@@ -15,6 +15,8 @@ import FormControl from '../FormControl';
 import FormHelperText from '../FormHelperText';
 import Select from '../Select';
 import { getTextFieldUtilityClass } from './textFieldClasses';
+import textFieldVars from './TextFieldVars';
+import outlinedInputVars from '../OutlinedInput/OutlinedInputVars';
 import useSlot from '../utils/useSlot';
 
 const variantComponent = {
@@ -36,7 +38,23 @@ const useUtilityClasses = (ownerState) => {
 const TextFieldRoot = styled(FormControl, {
   name: 'MuiTextField',
   slot: 'Root',
-})({});
+})({
+  variants: [
+    {
+      // Single TextField knob: maps to the variant-level height var so a page-level
+      // --InputBase-height is not shadowed for wrapped inputs. See docs/design/public-css-var-layering.md.
+      props: { variant: 'outlined' },
+      style: {
+        [outlinedInputVars.height]: `var(${textFieldVars.height})`,
+        [outlinedInputVars.fontSize]: `var(${textFieldVars.fontSize})`,
+        [outlinedInputVars.color]: `var(${textFieldVars.color})`,
+        [outlinedInputVars.borderColor]: `var(${textFieldVars.borderColor})`,
+        [outlinedInputVars.borderWidth]: `var(${textFieldVars.borderWidth})`,
+        [outlinedInputVars.radius]: `var(${textFieldVars.radius})`,
+      },
+    },
+  ],
+});
 
 /**
  * The `TextField` is a convenience wrapper for the most common cases (80%).

@@ -14,6 +14,7 @@ import CircularProgress from '../CircularProgress';
 import capitalize from '../utils/capitalize';
 import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
 import buttonClasses, { getButtonUtilityClass } from './buttonClasses';
+import buttonVars from './ButtonVars';
 import ButtonGroupContext from '../ButtonGroup/ButtonGroupContext';
 import ButtonGroupButtonContext from '../ButtonGroup/ButtonGroupButtonContext';
 
@@ -100,9 +101,14 @@ const ButtonRoot = styled(ButtonBase, {
     return {
       ...theme.typography.button,
       minWidth: 64,
-      padding: '6px 16px',
+      fontSize: `var(${buttonVars.fontSize},${theme.typography.button.fontSize})`,
+      padding: `var(${buttonVars.paddingBlock},${theme.spacing(0.75)}) var(${
+        buttonVars.paddingInline
+      },${theme.spacing(2)})`,
       border: 0,
-      borderRadius: (theme.vars || theme).shape.borderRadius,
+      borderRadius: `var(${buttonVars.radius},${(theme.vars || theme).shape.borderRadius}${
+        theme.vars ? '' : 'px'
+      })`,
       transition: theme.transitions.create(
         ['background-color', 'box-shadow', 'border-color', 'color'],
         {
@@ -113,54 +119,70 @@ const ButtonRoot = styled(ButtonBase, {
         textDecoration: 'none',
       },
       [`&.${buttonClasses.disabled}`]: {
-        color: (theme.vars || theme).palette.action.disabled,
+        color: `var(${buttonVars.color},${(theme.vars || theme).palette.action.disabled})`,
+      },
+      // Opt-in focus ring; default `0` = no ring (ButtonBase already resets outline).
+      [`&.${buttonClasses.focusVisible}`]: {
+        outline: `var(${buttonVars.ring},0)`,
+        outlineOffset: 2,
       },
       variants: [
         {
           props: { variant: 'contained' },
           style: {
-            color: `var(--variant-containedColor)`,
-            backgroundColor: `var(--variant-containedBg)`,
-            boxShadow: (theme.vars || theme).shadows[2],
+            color: `var(${buttonVars.color},var(--variant-containedColor))`,
+            backgroundColor: `var(${buttonVars.bg},var(--variant-containedBg))`,
+            boxShadow: `var(${buttonVars.shadow},${(theme.vars || theme).shadows[2]})`,
             '&:hover': {
-              boxShadow: (theme.vars || theme).shadows[4],
+              boxShadow: `var(${buttonVars.shadow},${(theme.vars || theme).shadows[4]})`,
               // Reset on touch devices, it doesn't add specificity
               '@media (hover: none)': {
-                boxShadow: (theme.vars || theme).shadows[2],
+                boxShadow: `var(${buttonVars.shadow},${(theme.vars || theme).shadows[2]})`,
               },
             },
             '&:active': {
-              boxShadow: (theme.vars || theme).shadows[8],
+              boxShadow: `var(${buttonVars.shadow},${(theme.vars || theme).shadows[8]})`,
             },
             [`&.${buttonClasses.focusVisible}`]: {
-              boxShadow: (theme.vars || theme).shadows[6],
+              boxShadow: `var(${buttonVars.shadow},${(theme.vars || theme).shadows[6]})`,
             },
             [`&.${buttonClasses.disabled}`]: {
-              color: (theme.vars || theme).palette.action.disabled,
-              boxShadow: (theme.vars || theme).shadows[0],
-              backgroundColor: (theme.vars || theme).palette.action.disabledBackground,
+              color: `var(${buttonVars.color},${(theme.vars || theme).palette.action.disabled})`,
+              boxShadow: `var(${buttonVars.shadow},${(theme.vars || theme).shadows[0]})`,
+              backgroundColor: `var(${buttonVars.bg},${
+                (theme.vars || theme).palette.action.disabledBackground
+              })`,
             },
           },
         },
         {
           props: { variant: 'outlined' },
           style: {
-            padding: '5px 15px',
-            border: '1px solid currentColor',
-            borderColor: `var(--variant-outlinedBorder, currentColor)`,
-            backgroundColor: `var(--variant-outlinedBg)`,
-            color: `var(--variant-outlinedColor)`,
+            padding: `calc(var(${buttonVars.paddingBlock},${theme.spacing(0.75)}) - var(${
+              buttonVars.borderWidth
+            },1px)) calc(var(${buttonVars.paddingInline},${theme.spacing(2)}) - var(${
+              buttonVars.borderWidth
+            },1px))`,
+            borderStyle: 'solid',
+            borderWidth: `var(${buttonVars.borderWidth},1px)`,
+            borderColor: `var(${buttonVars.borderColor},var(--variant-outlinedBorder, currentColor))`,
+            backgroundColor: `var(${buttonVars.bg},var(--variant-outlinedBg))`,
+            color: `var(${buttonVars.color},var(--variant-outlinedColor))`,
             [`&.${buttonClasses.disabled}`]: {
-              border: `1px solid ${(theme.vars || theme).palette.action.disabledBackground}`,
+              borderColor: `var(${buttonVars.borderColor},${
+                (theme.vars || theme).palette.action.disabledBackground
+              })`,
             },
           },
         },
         {
           props: { variant: 'text' },
           style: {
-            padding: '6px 8px',
-            color: `var(--variant-textColor)`,
-            backgroundColor: `var(--variant-textBg)`,
+            padding: `var(${buttonVars.paddingBlock},${theme.spacing(0.75)}) var(${
+              buttonVars.paddingInline
+            },${theme.spacing(1)})`,
+            color: `var(${buttonVars.color},var(--variant-textColor))`,
+            backgroundColor: `var(${buttonVars.bg},var(--variant-textBg))`,
           },
         },
         ...Object.entries(theme.palette)
@@ -197,8 +219,8 @@ const ButtonRoot = styled(ButtonBase, {
             color: 'inherit',
           },
           style: {
-            color: 'inherit',
-            borderColor: 'currentColor',
+            color: `var(${buttonVars.color},inherit)`,
+            borderColor: `var(${buttonVars.borderColor},currentColor)`,
             '--variant-containedBg': theme.vars
               ? theme.vars.palette.Button.inheritContainedBg
               : inheritContainedBackgroundColor,
@@ -225,8 +247,10 @@ const ButtonRoot = styled(ButtonBase, {
             variant: 'text',
           },
           style: {
-            padding: '4px 5px',
-            fontSize: theme.typography.pxToRem(13),
+            padding: `var(${buttonVars.paddingBlock},${theme.spacing(0.5)}) var(${
+              buttonVars.paddingInline
+            },${theme.spacing(0.625)})`,
+            fontSize: `var(${buttonVars.fontSize},${theme.typography.pxToRem(13)})`,
           },
         },
         {
@@ -235,8 +259,10 @@ const ButtonRoot = styled(ButtonBase, {
             variant: 'text',
           },
           style: {
-            padding: '8px 11px',
-            fontSize: theme.typography.pxToRem(15),
+            padding: `var(${buttonVars.paddingBlock},${theme.spacing(1)}) var(${
+              buttonVars.paddingInline
+            },${theme.spacing(1.375)})`,
+            fontSize: `var(${buttonVars.fontSize},${theme.typography.pxToRem(15)})`,
           },
         },
         {
@@ -245,8 +271,12 @@ const ButtonRoot = styled(ButtonBase, {
             variant: 'outlined',
           },
           style: {
-            padding: '3px 9px',
-            fontSize: theme.typography.pxToRem(13),
+            padding: `calc(var(${buttonVars.paddingBlock},${theme.spacing(0.5)}) - var(${
+              buttonVars.borderWidth
+            },1px)) calc(var(${buttonVars.paddingInline},${theme.spacing(1.25)}) - var(${
+              buttonVars.borderWidth
+            },1px))`,
+            fontSize: `var(${buttonVars.fontSize},${theme.typography.pxToRem(13)})`,
           },
         },
         {
@@ -255,8 +285,12 @@ const ButtonRoot = styled(ButtonBase, {
             variant: 'outlined',
           },
           style: {
-            padding: '7px 21px',
-            fontSize: theme.typography.pxToRem(15),
+            padding: `calc(var(${buttonVars.paddingBlock},${theme.spacing(1)}) - var(${
+              buttonVars.borderWidth
+            },1px)) calc(var(${buttonVars.paddingInline},${theme.spacing(2.75)}) - var(${
+              buttonVars.borderWidth
+            },1px))`,
+            fontSize: `var(${buttonVars.fontSize},${theme.typography.pxToRem(15)})`,
           },
         },
         {
@@ -265,8 +299,10 @@ const ButtonRoot = styled(ButtonBase, {
             variant: 'contained',
           },
           style: {
-            padding: '4px 10px',
-            fontSize: theme.typography.pxToRem(13),
+            padding: `var(${buttonVars.paddingBlock},${theme.spacing(0.5)}) var(${
+              buttonVars.paddingInline
+            },${theme.spacing(1.25)})`,
+            fontSize: `var(${buttonVars.fontSize},${theme.typography.pxToRem(13)})`,
           },
         },
         {
@@ -275,8 +311,10 @@ const ButtonRoot = styled(ButtonBase, {
             variant: 'contained',
           },
           style: {
-            padding: '8px 22px',
-            fontSize: theme.typography.pxToRem(15),
+            padding: `var(${buttonVars.paddingBlock},${theme.spacing(1)}) var(${
+              buttonVars.paddingInline
+            },${theme.spacing(2.75)})`,
+            fontSize: `var(${buttonVars.fontSize},${theme.typography.pxToRem(15)})`,
           },
         },
         {
@@ -284,18 +322,18 @@ const ButtonRoot = styled(ButtonBase, {
             disableElevation: true,
           },
           style: {
-            boxShadow: 'none',
+            boxShadow: `var(${buttonVars.shadow},none)`,
             '&:hover': {
-              boxShadow: 'none',
+              boxShadow: `var(${buttonVars.shadow},none)`,
             },
             [`&.${buttonClasses.focusVisible}`]: {
-              boxShadow: 'none',
+              boxShadow: `var(${buttonVars.shadow},none)`,
             },
             '&:active': {
-              boxShadow: 'none',
+              boxShadow: `var(${buttonVars.shadow},none)`,
             },
             [`&.${buttonClasses.disabled}`]: {
-              boxShadow: 'none',
+              boxShadow: `var(${buttonVars.shadow},none)`,
             },
           },
         },
@@ -446,7 +484,7 @@ const ButtonLoadingIndicator = styled('span', {
       style: {
         left: '50%',
         transform: 'translate(-50%)',
-        color: (theme.vars || theme).palette.action.disabled,
+        color: `var(${buttonVars.color},${(theme.vars || theme).palette.action.disabled})`,
       },
     },
     {

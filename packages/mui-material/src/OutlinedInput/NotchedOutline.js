@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import rootShouldForwardProp from '../styles/rootShouldForwardProp';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
+import outlinedInputVars from './OutlinedInputVars';
 
 const NotchedOutlineRoot = styled('fieldset', {
   name: 'MuiNotchedOutlined',
@@ -19,7 +20,7 @@ const NotchedOutlineRoot = styled('fieldset', {
   pointerEvents: 'none',
   borderRadius: 'inherit',
   borderStyle: 'solid',
-  borderWidth: 1,
+  borderWidth: `var(${outlinedInputVars.borderWidth},1px)`,
   overflow: 'hidden',
   minWidth: '0%',
 });
