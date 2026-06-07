@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useRouter } from 'next/router';
 import clipboardCopy from 'clipboard-copy';
+import { throttle } from 'es-toolkit/function';
 
 const CodeBlockContext = React.createContext<React.MutableRefObject<HTMLDivElement | null>>({
   current: null,
@@ -41,14 +42,40 @@ export function useCodeCopy(): React.HTMLAttributes<HTMLDivElement> {
 function InitCodeCopy() {
   const rootNode = React.useContext(CodeBlockContext);
   const router = useRouter();
+
+  const [lateRootCount, setLateRootCount] = React.useState(0);
+
+  const throttledSetLateRoot = React.useRef(
+    throttle(() => {
+      setLateRootCount((prev) => prev + 1);
+    }, 1000),
+  ).current;
   React.useEffect(() => {
-    let key = 'Ctrl + ';
-    if (typeof window !== 'undefined') {
-      const macOS = window.navigator.platform.toUpperCase().includes('MAC');
-      if (macOS) {
-        key = '⌘';
+    const observer = new MutationObserver((mutationsList, _) => {
+      for (const mutation of mutationsList) {
+        if (mutation.type === 'childList') {
+          mutation.addedNodes.forEach((n) => {
+            const node = n as HTMLDivElement;
+            if (node.nodeType === Node.ELEMENT_NODE && node.classList.contains('MuiCode-root')) {
+              throttledSetLateRoot();
+            }
+          });
+        }
       }
-    }
+    });
+
+    const observerOptions = {
+      childList: true,
+      subtree: true,
+    };
+
+    observer.observe(document.body, observerOptions);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [throttledSetLateRoot]);
+  React.useEffect(() => {
     const codeRoots = document.getElementsByClassName(
       'MuiCode-root',
     ) as HTMLCollectionOf<HTMLDivElement>;
@@ -115,7 +142,6 @@ function InitCodeCopy() {
             // skip the logic if the btn is not generated from the markdown.
             return;
           }
-          keyNode.textContent = keyNode?.textContent?.replace('$key', key) || null;
           btn.addEventListener('click', handleClick);
           listeners.push(() => btn.removeEventListener('click', handleClick));
         }
@@ -129,7 +155,7 @@ function InitCodeCopy() {
     }
 
     return undefined;
-  }, [rootNode, router.pathname]);
+  }, [rootNode, router.pathname, lateRootCount]);
   return null;
 }
 

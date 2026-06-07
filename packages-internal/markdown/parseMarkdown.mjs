@@ -424,13 +424,21 @@ function createRender(context) {
         return `<pre><code>${escaped ? code : escape(code, true)}</code></pre>\n`;
       }
 
+      let key = 'Ctrl + ';
+      if (typeof window !== 'undefined') {
+        const macOS = window.navigator.platform.toUpperCase().includes('MAC');
+        if (macOS) {
+          key = '⌘';
+        }
+      }
+
       return `<div class="MuiCode-root">${title ? `<div class="MuiCode-title">${title}</div>` : ''}<pre><code class="language-${escape(lang, true)}">${
         escaped ? code : escape(code, true)
       }</code></pre>${[
         '<button data-ga-event-category="code" data-ga-event-action="copy-click" aria-label="Copy the code" class="MuiCode-copy">',
         '<span class="MuiCode-copy-label">Copy</span>',
         '<span class="MuiCode-copied-label">Copied</span>',
-        '<span class="MuiCode-copyKeypress"><span>(or</span> $keyC<span>)</span></span></button></div>',
+        `<span class="MuiCode-copyKeypress"><span>(or</span> ${key}C<span>)</span></span></button></div>`,
       ].join('')}\n`;
     };
 
